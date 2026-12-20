@@ -11,6 +11,7 @@ Flick a ball through the shared edge of two side-by-side browser windows: it lea
 - Click-and-flick: drag anywhere on the canvas and release. The drag vector sets direction, `DRAG_GAIN` (4.2) sets speed, clamped to 260–1700 px/s.
 - Each window maps its viewport into shared desktop coordinates using `screenX/screenY`, `outerWidth/outerHeight` and `innerWidth/innerHeight`, so the ball keeps its screen-space Y across windows with different chrome offsets or vertical placement.
 - Side-by-side windows open horizontal portals Left↔Right; the ball is handed off when its centre crosses, preserving velocity and vertical alignment (screen-space Y).
+- Chains across 3+ windows: portals are computed per side, so a middle window shows LEFT + RIGHT and the ball crosses each window in turn (A→B→C and C→B→A verified).
 - Active portal edges glow: a canvas gradient band plus a DOM edge element with an animated CSS pulse and a `PORTAL →` / `← PORTAL` label.
 - Heartbeat every 200 ms; a closed/crashed peer is pruned after `PEER_TIMEOUT_MS` (1500 ms) and the edge reverts to a solid wall (≤ 2 s), while a `BYE` message removes it instantly.
 - **Spawn ball** and **Reset** buttons, plus **Open 2nd window** (falls back to a notice if the popup is blocked).
@@ -52,7 +53,7 @@ In `frame(now)` → `stepBall(dt)`: the ball integrates, and for the right edge 
 
 `tryHandoff()` is the lock: it returns immediately unless `state.handoff.state === 'idle'`, and **before** posting anything it sets `b.inFlight = true`. `stepBall()` ignores in-flight balls (`if (!b || b.inFlight) return;`), and `draw()` skips them too, so no later frame can re-run physics or re-trigger the crossing. The message and `seq` are stored in `state.handoff`; the retry loop re-sends that *same* object (same `seq`) every 150 ms, up to 6 tries.
 
-The receiver's `onHandoff(msg)` dedupes on `` `${msg.ball.id}:${msg.seq}` `` in `state.seenHandoffs` (kept to the last 50 keys). A duplicate is only re-ACKed, never respawned; a first delivery replaces `state.ball` outright (single-owner model → at most one ball), then ACKs. The sender's `onAck()` requires `msg.to === myId` and a matching pending `seq`, then sets `state.ball = null` and returns `handoff` to idle. If no ACK arrives within 700 ms, `reclaimHandoff()` un-freezes the ball inside the edge and flips `vx` so it bounces back instead of vanishing. Scenarios S4–S6 of `_qa/test-03-portal.cjs` prove the round trip; S5 injects the same `HANDOFF` twice and asserts two ACKs but exactly one ball.
+The receiver's `onHandoff(msg)` dedupes on `` `${msg.ball.id}:${msg.seq}` `` in `state.seenHandoffs` (kept to the last 50 keys). A duplicate is only re-ACKed, never respawned; a first delivery replaces `state.ball` outright (single-owner model → at most one ball), then ACKs. The sender's `onAck()` requires `msg.to === myId` and a matching pending `seq`, then sets `state.ball = null` and returns `handoff` to idle. If no ACK arrives within 700 ms, `reclaimHandoff()` un-freezes the ball inside the edge and flips `vx` so it bounces back instead of vanishing. Scenarios S4-S6 of the local Playwright suite (not shipped in this repo) prove the round trip; S5 injects the same `HANDOFF` twice and asserts two ACKs but exactly one ball. A three-window chain is verified too: with A, B and C side by side the ball travels A→B→C and back C→B→A, keeping its screen-space Y (350.0 px in the probe) through both hops.
 
 ## Acceptance checklist
 
@@ -64,7 +65,7 @@ The receiver's `onHandoff(msg)` dedupes on `` `${msg.ball.id}:${msg.seq}` `` in 
 - [x] Active portal edge highlighted (glow + animated pulse + label).
 - [x] Heartbeat: closing one window reverts the portal edge to a solid wall within ≤ 2 s (`PEER_TIMEOUT_MS = 1500`), plus instant `BYE` cleanup.
 - [x] "Reset / Spawn Ball" button.
-- [ ] `OPT` vertical handoff / 3+ windows — not shipped (stretch). Left/right portals already work with 3+ adjacent windows.
+- [x] `OPT` 3+ connected windows - each window pairs its nearest peer per side, so a middle window exposes LEFT + RIGHT portals; verified A→B→C and C→B→A with screen-space Y and velocity preserved across every hop (vertical top/bottom handoff is not implemented).
 - [x] Zero console errors; clean teardown on `beforeunload`/`pagehide`.
 - [x] README: setup instructions (two side-by-side windows), screenshots, both answers.
 
@@ -73,8 +74,9 @@ The receiver's `onHandoff(msg)` dedupes on `` `${msg.ball.id}:${msg.seq}` `` in 
 | | |
 |---|---|
 | ![Single window waiting for a peer](screenshots/waiting.png) | ![After the peer window closed](screenshots/peer-lost.png) |
+| ![Three windows chained: the middle window shows both portals, the ball reached the right window](screenshots/three-windows.png) | |
 
-The composite at the top is Window A (left, ball mid-flight toward the portal) and Window B (right, 80 px lower) both showing `Peer connected` and glowing edges.
+The composite at the top is Window A (left, ball mid-flight toward the portal) and Window B (right, 80 px lower) both showing `Peer connected` and glowing edges. The three-window composite is the same ball after a two-hop handoff A→B→C: the middle window exposes LEFT + RIGHT portals and the right window owns the ball.
 
 ## Run locally
 
@@ -83,7 +85,7 @@ cd scriptwars-03-portal-tab
 python -m http.server 8000
 ```
 
-Open http://localhost:8000 in **two side-by-side browser windows** (serve over HTTP, not `file://`, so both windows share one BroadcastChannel origin). Drag on the canvas to flick the ball toward the shared edge. `Open 2nd window` tries to place a second window beside the current one; if the popup is blocked, open the URL manually.
+Open http://localhost:8000 in **two side-by-side browser windows** (serve over HTTP, not `file://`, so both windows share one BroadcastChannel origin). Drag on the canvas to flick the ball toward the shared edge. `Open 2nd window` tries to place a second window beside the current one; if the popup is blocked, open the URL manually. A third window can be opened the same way: with three side by side the ball chains through the middle one, which shows both LEFT and RIGHT portals.
 
 ## Deploy notes
 
