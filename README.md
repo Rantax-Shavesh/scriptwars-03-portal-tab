@@ -28,7 +28,7 @@ Flick a ball through the shared edge of two side-by-side browser windows: it lea
 
 ## Answers to the brief's questions
 
-### Q1 — What exact values are you sending over BroadcastChannel when the ball crosses over? If Window B is placed slightly lower than Window A, how do you keep the ball aligned with where it was on screen?
+### Q1 — What exact values are you sending over BroadcastChannel when the ball crosses over? If Window B is placed slightly lower than Window A on my screen, show me where you adjust the ball's y position so it lines up.
 
 `tryHandoff(side)` sends one object over the channel:
 
