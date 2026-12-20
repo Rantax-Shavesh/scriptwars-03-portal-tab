@@ -9,14 +9,16 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <canvas id="stage" aria-label="Physics playground. Drag on the canvas and release to flick the ball."></canvas>
+  <main>
+    <canvas id="stage" aria-label="Physics playground. Drag on the canvas and release to flick the ball."></canvas>
 
-  <div class="portal-edge left" data-active="false" aria-hidden="true"><span class="edge-label">← PORTAL</span></div>
-  <div class="portal-edge right" data-active="false" aria-hidden="true"><span class="edge-label">PORTAL →</span></div>
+    <div class="portal-edge left" data-active="false" aria-hidden="true"><span class="edge-label">← PORTAL</span></div>
+    <div class="portal-edge right" data-active="false" aria-hidden="true"><span class="edge-label">PORTAL →</span></div>
+  </main>
 
   <header class="hud hud-top">
     <div class="brand-cluster">
-      <span class="brand">PORTAL<span class="brand-slash">/</span>TAB</span>
+      <h1 class="brand">PORTAL<span class="brand-slash">/</span>TAB</h1>
       <span class="badge" id="badge">WIN-0000</span>
       <span class="status-pill" id="status-pill" data-state="waiting" role="status" aria-live="polite">
         <span class="dot"></span>
