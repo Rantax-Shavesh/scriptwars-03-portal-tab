@@ -88,3 +88,10 @@ Open http://localhost:8000 in **two side-by-side browser windows** (serve over H
 ## Deploy notes
 
 Static files only: `index.html`, `styles.css`, `app.js`, `.nojekyll` (plus `README.md` and `screenshots/`). Publish the repo root on GitHub Pages (`main` branch, `/` path) and the live URL above serves it directly.
+
+## More Script Wars 2026 entries
+
+- [CadenceLock (Lite)](https://rantax-shavesh.github.io/scriptwars-01-cadence-lock/) - keystroke rhythm authenticator
+- [PixelReplay](https://rantax-shavesh.github.io/scriptwars-02-pixel-replay/) - 16×16 pixel studio with time-lapse replay
+- [LogStream 50K (Lite)](https://rantax-shavesh.github.io/scriptwars-04-logstream-50k/) - zero-jank virtualized log terminal
+- [GateCraft (Lite)](https://rantax-shavesh.github.io/scriptwars-05-gatecraft/) - tick-based logic simulator
